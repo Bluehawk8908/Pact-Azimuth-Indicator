@@ -1,6 +1,5 @@
 using System.IO;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using GHPC;
@@ -12,9 +11,8 @@ using GHPC.Weapons;
 using GHPC.Vehicle;
 using MelonLoader;
 using PactAzimuthIndicatorMod;
-using HarmonyLib;
 
-[assembly: MelonInfo(typeof(PactAzimuthIndicator), "Pact Azimuth Indicator", "1.2.1", "Bluehawk")]
+[assembly: MelonInfo(typeof(PactAzimuthIndicator), "Pact Azimuth Indicator", "1.2.2", "Bluehawk")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace PactAzimuthIndicatorMod
@@ -22,19 +20,18 @@ namespace PactAzimuthIndicatorMod
 
     public class AzimuthText : MonoBehaviour
     {
-        public Text _textBox;        
+        public Text textBox;        
         public PlayerInput playerInput;
-        public NwhChassis _chassis;
-        public AimablePlatform _aimablePlatform;
+        public NwhChassis chassis;
+        public AimablePlatform aimablePlatform;
         public RectTransform ownRect;
-        public RectTransform anchor;
-        public AarController aar;        
+        public RectTransform anchor;              
         
         public void Update()
         {
-            if (_textBox != null && _aimablePlatform != null)
+            if (textBox != null && aimablePlatform != null)
             { 
-                float turretHeading = _aimablePlatform.LocalRotation.eulerAngles.y;
+                float turretHeading = aimablePlatform.LocalRotation.eulerAngles.y;
                 int mils = (int)(turretHeading * 16.667f);
                 if (mils > 3000) mils -= 3000; else mils += 3000;                
                 string milsString = mils.ToString(); 
@@ -42,19 +39,19 @@ namespace PactAzimuthIndicatorMod
                 else if (mils < 100) milsString = milsString.Insert(0, "00");
                 else if (mils < 1000) milsString = milsString.Insert(0, "0");
                 milsString = milsString.Insert(2, "-");
-                _textBox.text = milsString + " mils";                
+                textBox.text = milsString + " mils";                
             }
         }
 
         public void LateUpdate()
         {
-            if (aar._inAar) { 
+            if (AarController.InAar) { 
                 this.gameObject.SetActive(false); 
                 return; 
             }
-            if (playerInput.CurrentPlayerChassis != null) _chassis = playerInput.CurrentPlayerChassis as NwhChassis;
+            if (playerInput.CurrentPlayerChassis != null) chassis = playerInput.CurrentPlayerChassis as NwhChassis;
             WeaponsManager wepMan = (playerInput.CurrentPlayerUnit != null) ? playerInput.CurrentPlayerUnit.WeaponsManager : null;
-            if (wepMan != null) _aimablePlatform = wepMan.Weapons[0].FCS.Mounts[0];
+            if (wepMan != null) aimablePlatform = wepMan.Weapons[0].FCS.Mounts[0];
             ownRect.position = new Vector3(anchor.position.x + anchor.rect.width, ownRect.position.y, ownRect.position.z);
         }       
         
@@ -63,30 +60,29 @@ namespace PactAzimuthIndicatorMod
 
     public class ClockTargetManager : MonoBehaviour
     {
-        public Compass _compass;
-        public GameObject _targetMarker;
+        public Compass compass;
+        public GameObject targetMarker;
         public PlayerInput playerInput;
-        public NwhChassis _vehicle;
+        public NwhChassis vehicle;
 
         public void LateUpdate()
-        {
-            var compPairRef = AccessTools.FieldRefAccess<Compass, List<Compass.CompassPointImagePair>>("_compassPairs");
-            List<Compass.CompassPointImagePair> compassPairs = compPairRef(_compass);            
-            if (compassPairs.Count == 0) {
-                _targetMarker.SetActive(false);
+        {            
+            if (compass._compassPairs.Count == 0) {
+                targetMarker.SetActive(false);
                 return;
             }
             
-            _targetMarker.SetActive(true);
-            compassPairs[0].Image.color = new Color(0f, 0f, 0f, 0f);
-            _vehicle = playerInput.CurrentPlayerChassis as NwhChassis;
-            Vector3 targetPosition = compassPairs[0].CompassPoint.Position;
-            float angle = Vector2.SignedAngle(new Vector2(targetPosition.x, targetPosition.z) - new Vector2(_vehicle.transform.position.x, _vehicle.transform.position.z), 
-                new Vector2(_vehicle.transform.forward.x, _vehicle.transform.forward.z));            
+            targetMarker.SetActive(true);
+            compass._compassPairs[0].Image.color = new Color(0f, 0f, 0f, 0f);
+            vehicle = playerInput.CurrentPlayerChassis as NwhChassis;
+            Vector3 targetPosition = compass._compassPairs[0].CompassPoint.Position;
+            float angle = Vector2.SignedAngle(new Vector2(targetPosition.x, targetPosition.z) - new Vector2(vehicle.transform.position.x, vehicle.transform.position.z), 
+                new Vector2(vehicle.transform.forward.x, vehicle.transform.forward.z));            
             
-            _targetMarker.transform.GetComponent<RectTransform>().localEulerAngles = new Vector3(0f, 0f, -angle);
+            targetMarker.transform.GetComponent<RectTransform>().localEulerAngles = new Vector3(0f, 0f, -angle);
         }
     }
+
     public class PactAzimuthIndicator : MelonMod
     {
         public static GameObject gameManager;
@@ -114,7 +110,8 @@ namespace PactAzimuthIndicatorMod
         }
         public override void OnSceneWasLoaded(int buildIndex, string sceneName)
         {
-            if (sceneName == "MainMenu2_Scene" || sceneName == "t64_menu" || sceneName == "MainMenu2-1_Scene") return;            
+            if (sceneName == "MainMenu2_Scene" || sceneName == "t64_menu" || 
+                sceneName == "MainMenu2-1_Scene" || sceneName == "leo2_menu") return;            
 
             gameManager = GameObject.Find("_APP_GHPC_");
             if (gameManager == null) return;
@@ -176,8 +173,8 @@ namespace PactAzimuthIndicatorMod
                         target_img.color = new Color(1f, 0.2736f, 0f, 1f);
 
                         ClockTargetManager clockTargetManager = azimuthHUD.AddComponent<ClockTargetManager>();
-                        clockTargetManager._targetMarker = target;
-                        clockTargetManager._compass = Object.FindObjectOfType<Compass>();
+                        clockTargetManager.targetMarker = target;
+                        clockTargetManager.compass = Object.FindObjectOfType<Compass>();
                         clockTargetManager.playerInput = Object.FindObjectOfType<PlayerInput>();
                         target.SetActive(false);
                     }
@@ -206,7 +203,7 @@ namespace PactAzimuthIndicatorMod
                     textBox.font = gameManager.transform.Find("UIHUDCanvas/drivetrain text").GetComponent<Text>().font;
                     textBox.fontSize = 14;
                     
-                    azimuthText._textBox = textBox;                    
+                    azimuthText.textBox = textBox;                    
                     azimuthText.playerInput = Object.FindObjectOfType<PlayerInput>();
                     azimuthText.ownRect = rectT;
                     azimuthText.anchor = gameManager.transform.Find("UIHUDCanvas/weapons text/azimuth HUD").GetComponent<RectTransform>();
@@ -219,10 +216,7 @@ namespace PactAzimuthIndicatorMod
                         tempArray[i] = excList.ExcludedItems[i];                        
                     }
                     tempArray[oldLength] = milsText_go;                    
-                    excList.ExcludedItems = tempArray;
-
-                    AarController aarCon = gameManager.transform.Find("AAR").GetComponent<AarController>();
-                    azimuthText.aar = aarCon;
+                    excList.ExcludedItems = tempArray;                    
                 }
             }
             
@@ -230,4 +224,3 @@ namespace PactAzimuthIndicatorMod
         }
     }
 }
-
