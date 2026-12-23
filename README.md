@@ -5,4 +5,4 @@ Just like the real azimuth indicator, the "hours" are in 500 mil intervals, prov
 
 The configuration file allows for displaying only the mil numbers or have the dial converted as well, enlarging the dial for readability, applying the effect to all vehicles or only Warsaw Pact ones, and having commander-designated targets shown on the dial (as an orange 'hand' on the clock) instead of on the compass at the top of the screen.  
 
-![Enlarged 'clock' and new printout below](https://i.imgur.com/FHwa7iZ.png)
+![Enlarged 'clock' and new printout below](https://i.imgur.com/iwzFcNg.png)
