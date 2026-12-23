@@ -9,10 +9,11 @@ using GHPC.State;
 using GHPC.UI.Hud;
 using GHPC.Weapons;
 using GHPC.Vehicle;
+using TMPro;
 using MelonLoader;
 using PactAzimuthIndicatorMod;
 
-[assembly: MelonInfo(typeof(PactAzimuthIndicator), "Pact Azimuth Indicator", "1.2.2", "Bluehawk")]
+[assembly: MelonInfo(typeof(PactAzimuthIndicator), "Pact Azimuth Indicator", "1.2.3", "Bluehawk")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace PactAzimuthIndicatorMod
@@ -20,7 +21,7 @@ namespace PactAzimuthIndicatorMod
 
     public class AzimuthText : MonoBehaviour
     {
-        public Text textBox;        
+        public TextMeshProUGUI textBox;        
         public PlayerInput playerInput;
         public NwhChassis chassis;
         public AimablePlatform aimablePlatform;
@@ -85,8 +86,7 @@ namespace PactAzimuthIndicatorMod
 
     public class PactAzimuthIndicator : MelonMod
     {
-        public static GameObject gameManager;
-        public static Text weaponText;
+        public static GameObject gameManager;        
 
         public static MelonPreferences_Entry<bool> clock_sprite;
         public static MelonPreferences_Entry<bool> larger_clock;
@@ -192,7 +192,7 @@ namespace PactAzimuthIndicatorMod
                     GameObject milsText_go = new GameObject("pact mils text");
                     milsText_go.transform.parent = gameManager.transform.Find("UIHUDCanvas");                    
                     RectTransform rectT = milsText_go.gameObject.AddComponent<RectTransform>();
-                    Text textBox = milsText_go.gameObject.AddComponent<Text>();
+                    TextMeshProUGUI textBox = milsText_go.gameObject.AddComponent<TextMeshProUGUI>();
                     AzimuthText azimuthText = milsText_go.gameObject.AddComponent<AzimuthText>();                    
                     
                     rectT.anchoredPosition = new Vector2(335f, 89f);
@@ -200,8 +200,8 @@ namespace PactAzimuthIndicatorMod
                     rectT.anchorMin = new Vector2(0f, 0f);
                     rectT.sizeDelta = new Vector2(224.61f, 30f);
                     rectT.localScale = new Vector3(1f, 1f, 1f);
-                    textBox.font = gameManager.transform.Find("UIHUDCanvas/drivetrain text").GetComponent<Text>().font;
-                    textBox.fontSize = 14;
+                    textBox.font = gameManager.transform.Find("UIHUDCanvas/drivetrain text").GetComponent<TextMeshProUGUI>().font;
+                    textBox.fontSize = 16;
                     
                     azimuthText.textBox = textBox;                    
                     azimuthText.playerInput = Object.FindObjectOfType<PlayerInput>();
