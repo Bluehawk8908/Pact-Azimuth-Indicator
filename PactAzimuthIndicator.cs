@@ -13,7 +13,7 @@ using TMPro;
 using MelonLoader;
 using PactAzimuthIndicatorMod;
 
-[assembly: MelonInfo(typeof(PactAzimuthIndicator), "Pact Azimuth Indicator", "1.2.3", "Bluehawk")]
+[assembly: MelonInfo(typeof(PactAzimuthIndicator), "Pact Azimuth Indicator", "1.2.4", "Bluehawk")]
 [assembly: MelonGame("Radian Simulations LLC", "GHPC")]
 
 namespace PactAzimuthIndicatorMod
@@ -53,7 +53,7 @@ namespace PactAzimuthIndicatorMod
             if (playerInput.CurrentPlayerChassis != null) chassis = playerInput.CurrentPlayerChassis as NwhChassis;
             WeaponsManager wepMan = (playerInput.CurrentPlayerUnit != null) ? playerInput.CurrentPlayerUnit.WeaponsManager : null;
             if (wepMan != null) aimablePlatform = wepMan.Weapons[0].FCS.Mounts[0];
-            ownRect.position = new Vector3(anchor.position.x + anchor.rect.width, ownRect.position.y, ownRect.position.z);
+            ownRect.position = new Vector3(anchor.position.x, ownRect.position.y, ownRect.position.z);
         }       
         
 
@@ -148,13 +148,13 @@ namespace PactAzimuthIndicatorMod
             }
             if (playerVic.UniqueName == "STATIC_SPG9" || playerVic.UniqueName == "STATIC_9K111") warsawPact = true;
             if (pact_only.Value && warsawPact == false) yield break;
+            GameObject azimuthHUD = gameManager.transform.Find("UIHUDCanvas/weapons text/azimuth HUD").gameObject;
 
             if (clock_sprite.Value) {
                 Texture2D newClock = new Texture2D(512, 512);
                 byte[] newClock_data = File.ReadAllBytes("Mods/PactAzimuthIndicator/azimuth_hull.png");
                 newClock.LoadImage(newClock_data);
-                Sprite newSprite = Sprite.Create(newClock, new Rect(0f, 0f, newClock.width, newClock.height), new Vector2(0.5f, 0.5f), 100f);
-                GameObject azimuthHUD = gameManager.transform.Find("UIHUDCanvas/weapons text/azimuth HUD").gameObject;                
+                Sprite newSprite = Sprite.Create(newClock, new Rect(0f, 0f, newClock.width, newClock.height), new Vector2(0.5f, 0.5f), 100f);                           
                 Image hull_img = azimuthHUD.transform.Find("hull").GetComponent<Image>();
                 hull_img.sprite = newSprite;                
                 RectTransform turretRect = azimuthHUD.transform.Find("turret").GetComponent<RectTransform>();                
@@ -181,32 +181,30 @@ namespace PactAzimuthIndicatorMod
                 }
 
                 if (larger_clock.Value) { 
-                    azimuthHUD.GetComponent<RectTransform>().anchoredPosition = new Vector2(154.6f, 0f);
+                    azimuthHUD.GetComponent<RectTransform>().anchoredPosition = new Vector2(175f, 0f);
                     azimuthHUD.GetComponent<RectTransform>().localScale = new Vector3(1.4f, 1.4f, 0f);
-                }
+                } else azimuthHUD.GetComponent<RectTransform>().anchoredPosition = new Vector2(155f, 0f);
             }
 
-            if (gameManager.transform.Find("UIHUDCanvas/pact mils text") == null) {                
-                if (mils_readout.Value)
-                {
+            if (mils_readout.Value) { 
+                if (gameManager.transform.Find("UIHUDCanvas/drivetrain text/pact mils text") == null) { 
                     GameObject milsText_go = new GameObject("pact mils text");
-                    milsText_go.transform.parent = gameManager.transform.Find("UIHUDCanvas");                    
+                    milsText_go.transform.parent = gameManager.transform.Find("UIHUDCanvas/drivetrain text");                    
                     RectTransform rectT = milsText_go.gameObject.AddComponent<RectTransform>();
                     TextMeshProUGUI textBox = milsText_go.gameObject.AddComponent<TextMeshProUGUI>();
-                    AzimuthText azimuthText = milsText_go.gameObject.AddComponent<AzimuthText>();                    
+                    AzimuthText azimuthText = milsText_go.gameObject.AddComponent<AzimuthText>(); 
                     
-                    rectT.anchoredPosition = new Vector2(335f, 89f);
-                    rectT.anchorMax = new Vector2(0f, 0f);
-                    rectT.anchorMin = new Vector2(0f, 0f);
                     rectT.sizeDelta = new Vector2(224.61f, 30f);
                     rectT.localScale = new Vector3(1f, 1f, 1f);
-                    textBox.font = gameManager.transform.Find("UIHUDCanvas/drivetrain text").GetComponent<TextMeshProUGUI>().font;
+                    textBox.font = milsText_go.transform.parent.GetComponent<TextMeshProUGUI>().font;
                     textBox.fontSize = 16;
+                    textBox.horizontalAlignment = HorizontalAlignmentOptions.Center;
                     
                     azimuthText.textBox = textBox;                    
                     azimuthText.playerInput = Object.FindObjectOfType<PlayerInput>();
                     azimuthText.ownRect = rectT;
-                    azimuthText.anchor = gameManager.transform.Find("UIHUDCanvas/weapons text/azimuth HUD").GetComponent<RectTransform>();
+                    azimuthText.anchor = azimuthHUD.GetComponent<RectTransform>();
+                    rectT.anchoredPosition = azimuthText.anchor.anchoredPosition;
 
                     FreeCamExclusionList excList = gameManager.GetComponent<FreeCamExclusionList>();
                     int oldLength = excList.ExcludedItems.Length;                    
